@@ -1,0 +1,137 @@
+[package]
+name = "axvora-ai"
+version.workspace = true
+repository = "https://github.com/axvora-rs/ai"
+documentation = "https://docs.rs/axvora-ai"
+edition.workspace = true
+license.workspace = true
+readme.workspace = true
+rust-version.workspace = true
+description = "Optional provider-neutral AI contracts for AXVORA."
+
+[dependencies]
+a2a = { workspace = true, optional = true }
+a2a-client = { workspace = true, optional = true }
+a2a-server = { workspace = true, optional = true }
+axvora-jobs = { workspace = true, optional = true }
+axvora-workflow = { workspace = true, optional = true }
+async-trait.workspace = true
+futures-util.workspace = true
+genai = { workspace = true, optional = true }
+jsonschema = { workspace = true, optional = true }
+opentelemetry = { workspace = true, optional = true }
+rmcp = { workspace = true, optional = true, features = ["base64", "client", "macros", "schemars", "server"] }
+reqwest = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+serde.workspace = true
+serde_json = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util = { workspace = true, features = ["rt"] }
+url = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[features]
+default = []
+provider-openai = ["dep:genai", "dep:url"]
+provider-ollama = ["dep:genai", "dep:url"]
+mcp = ["dep:rmcp", "dep:serde_json"]
+mcp-stdio = ["mcp", "rmcp/transport-io", "rmcp/transport-child-process"]
+mcp-streamable-http = [
+  "mcp",
+  "rmcp/transport-streamable-http-client-reqwest",
+  "rmcp/transport-streamable-http-server",
+  "rmcp/reqwest",
+]
+tools = ["dep:jsonschema", "dep:serde_json", "dep:sha2"]
+tools-mcp = ["tools", "mcp"]
+agents = ["tools"]
+multi-agent = ["agents"]
+a2a = ["dep:a2a", "dep:url"]
+a2a-client = ["a2a", "dep:a2a-client", "dep:reqwest", "a2a-client/rustls-tls"]
+a2a-server = ["a2a", "dep:a2a-server"]
+memory = ["dep:serde_json"]
+memory-sqlite = ["memory", "dep:sqlx", "sqlx/runtime-tokio", "sqlx/sqlite"]
+memory-postgres = [
+  "memory",
+  "dep:sqlx",
+  "sqlx/runtime-tokio",
+  "sqlx/postgres",
+  "sqlx/json",
+  "sqlx/tls-rustls-ring-native-roots",
+]
+embeddings = []
+vector = ["embeddings", "dep:sha2"]
+retrieval = ["vector"]
+prompts = []
+structured-output = ["dep:jsonschema", "dep:serde_json"]
+evaluation = ["dep:serde_json", "dep:sha2"]
+telemetry = ["dep:opentelemetry"]
+workflows = ["agents", "dep:axvora-jobs", "dep:axvora-workflow", "dep:serde_json"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "provider_conformance"
+path = "tests/provider_conformance.rs"
+required-features = ["provider-openai", "provider-ollama"]
+
+[[test]]
+name = "deterministic_evaluation"
+path = "tests/deterministic_evaluation.rs"
+required-features = ["evaluation"]
+
+[[test]]
+name = "mcp_conformance"
+path = "tests/mcp_conformance.rs"
+required-features = ["mcp"]
+
+[[test]]
+name = "tool_authorization"
+path = "tests/tool_authorization.rs"
+required-features = ["tools-mcp"]
+
+[[test]]
+name = "agent_budgets"
+path = "tests/agent_budgets.rs"
+required-features = ["agents"]
+
+[[test]]
+name = "multi_agent"
+path = "tests/multi_agent.rs"
+required-features = ["multi-agent"]
+
+[[test]]
+name = "protocol_conformance"
+path = "tests/protocol_conformance.rs"
+required-features = ["a2a"]
+
+[[test]]
+name = "memory_isolation"
+path = "tests/memory_isolation.rs"
+required-features = ["memory-sqlite"]
+
+[[test]]
+name = "memory_privacy"
+path = "tests/memory_privacy.rs"
+required-features = ["memory"]
+
+[[test]]
+name = "retrieval_authorization"
+path = "tests/retrieval_authorization.rs"
+required-features = ["retrieval"]
+
+[[test]]
+name = "structured_output"
+path = "tests/structured_output.rs"
+required-features = ["structured-output", "prompts"]
+
+[[test]]
+name = "ai_workflows"
+path = "tests/ai_workflows.rs"
+required-features = ["workflows"]
