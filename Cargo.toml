@@ -14,8 +14,8 @@ a2a = { package = "a2a-lf", version = "=0.4.3", default-features = false }
 a2a-client = { package = "a2a-client-lf", version = "=0.3.0", default-features = false }
 a2a-server = { package = "a2a-server-lf", version = "=0.6.0", default-features = false }
 async-trait = "0.1"
-axvora-jobs = { version = "0.0.1", git = "https://github.com/axvora-rs/messaging", rev = "ead9213be026bfebef0493996660266ba2dc7f15", default-features = false }
-axvora-workflow = { version = "0.0.1", git = "https://github.com/axvora-rs/enterprise", rev = "c69f3a0c0503de50603925b70f8b0beeae809fbd", default-features = false }
+axvora-jobs = { version = "0.0.1", git = "https://github.com/axvora-rs/messaging", rev = "bb21a0d84f44354d24ef9ef3f042be08283d6979", default-features = false }
+axvora-workflow = { version = "0.0.1", git = "https://github.com/axvora-rs/enterprise", rev = "ca8291285c96dde8713a56e266d7b915a8f82bed", default-features = false }
 futures-util = "0.3"
 genai = { version = "=0.7.7", default-features = false, features = ["rustls-tls"] }
 jsonschema = { version = "=0.64.1", default-features = false }
