@@ -32,7 +32,7 @@ thiserror.workspace = true
 tokio.workspace = true
 tokio-util = { workspace = true, features = ["rt"] }
 url = { workspace = true, optional = true }
-wasmi = { version = "0.31", optional = true }
+wasmi = { version = "0.46", default-features = false, features = ["std"], optional = true }
 
 [dev-dependencies]
 axvora-tenancy.workspace = true

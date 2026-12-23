@@ -142,7 +142,7 @@ impl WasmPlugin {
         let mut store = Store::new(&self.engine, limits);
         store.limiter(|limits| limits);
         store
-            .add_fuel(self.config.fuel)
+            .set_fuel(self.config.fuel)
             .map_err(|_| WasmPluginError::InvalidConfiguration)?;
         let linker = Linker::new(&self.engine);
         let instance = linker
