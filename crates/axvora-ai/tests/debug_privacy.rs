@@ -1,3 +1,5 @@
+#[cfg(feature = "agents")]
+use axvora_ai::agents::PendingToolAction;
 use axvora_ai::{ChatMessage, ChatRole};
 
 #[test]
@@ -13,4 +15,22 @@ fn debug_omits_message_content_without_changing_the_wire_format() {
         }
         assert_eq!(serde_json::json!(message)["content"], "private-message");
     }
+}
+
+#[test]
+#[cfg(feature = "agents")]
+fn debug_omits_pending_tool_arguments() {
+    let action = PendingToolAction {
+        tool_id: "contracts:approve/v1".to_owned(),
+        descriptor_sha256: "digest".to_owned(),
+        arguments: serde_json::json!({"private": "argument-value"}),
+    };
+    for output in [format!("{action:?}"), format!("{action:#?}")] {
+        assert!(output.contains("contracts:approve/v1"));
+        assert!(!output.contains("argument-value"));
+    }
+    assert_eq!(
+        serde_json::json!(action)["arguments"]["private"],
+        "argument-value"
+    );
 }

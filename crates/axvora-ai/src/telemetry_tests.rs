@@ -100,3 +100,15 @@ fn model_dimension_budget_is_shared_across_gateway_configurations() {
         Err(TelemetryError::TooManyModels)
     ));
 }
+
+// QUAL-2: strict Clippy required Default on the public telemetry constructor.
+// The trait bound makes removing the impl a compile error, and the handle is
+// exercised so Default cannot be an unusable stub.
+#[test]
+fn default_constructor_is_available_for_operation_telemetry() {
+    fn assert_default<T: Default>() {}
+    assert_default::<AiOperationTelemetry>();
+    AiOperationTelemetry::default()
+        .begin(AiOperation::Routing)
+        .finish(true);
+}
