@@ -16,8 +16,8 @@ a2a-client = { package = "a2a-client-lf", version = "=0.3.0", default-features =
 a2a-server = { package = "a2a-server-lf", version = "=0.6.0", default-features = false }
 async-trait = "0.1"
 axvora-jobs = { version = "0.2.1", git = "https://github.com/axvora-rs/messaging", rev = "7e8fd7ca8bebaa5a5ca788df9d2bdd9ac7da6eec", default-features = false }
-axvora-workflow = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "dd8bccd521d3c7a3aa1fbf4489edc5b19451fb7b", default-features = false }
-axvora-audit = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "dd8bccd521d3c7a3aa1fbf4489edc5b19451fb7b", default-features = false }
+axvora-workflow = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "0f18f9e37189955b6f1bea7f7b9f3c03ea16930b", default-features = false }
+axvora-audit = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "0f18f9e37189955b6f1bea7f7b9f3c03ea16930b", default-features = false }
 axvora-tenancy = { version = "0.2.1", git = "https://github.com/axvora-rs/identity", rev = "75d1d57ea8341068e399f4bd774efbdac5e36d44", default-features = false }
 futures-util = "0.3"
 genai = { version = "=0.7.7", default-features = false, features = ["rustls-tls"] }
