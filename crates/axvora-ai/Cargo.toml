@@ -10,6 +10,8 @@ rust-version.workspace = true
 description = "Optional provider-neutral AI contracts for AXVORA."
 
 [dependencies]
+axvora-core.workspace = true
+axvora-audit = { workspace = true, optional = true }
 a2a = { workspace = true, optional = true }
 a2a-client = { workspace = true, optional = true }
 a2a-server = { workspace = true, optional = true }
@@ -30,11 +32,14 @@ thiserror.workspace = true
 tokio.workspace = true
 tokio-util = { workspace = true, features = ["rt"] }
 url = { workspace = true, optional = true }
+wasmi = { version = "0.31", optional = true }
 
 [dev-dependencies]
+axvora-tenancy.workspace = true
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 serde_json.workspace = true
 tempfile.workspace = true
+wat = "1"
 tokio = { workspace = true, features = ["process"] }
 
 [features]
@@ -51,6 +56,8 @@ mcp-streamable-http = [
   "rmcp/reqwest",
 ]
 tools = ["dep:jsonschema", "dep:serde_json", "dep:sha2"]
+plugin-process = ["tokio/process"]
+plugin-wasm = ["dep:wasmi"]
 tools-mcp = ["tools", "mcp"]
 agents = ["tools"]
 multi-agent = ["agents"]
@@ -58,6 +65,7 @@ a2a = ["dep:a2a", "dep:url"]
 a2a-client = ["a2a", "dep:a2a-client", "dep:reqwest", "a2a-client/rustls-tls"]
 a2a-server = ["a2a", "dep:a2a-server"]
 memory = ["dep:serde_json"]
+memory-privacy = ["memory", "dep:axvora-audit"]
 memory-sqlite = ["memory", "dep:sqlx", "sqlx/runtime-tokio", "sqlx/sqlite"]
 memory-postgres = [
   "memory",
@@ -103,6 +111,11 @@ harness = false
 name = "mcp_streamable_http"
 path = "tests/mcp_streamable_http.rs"
 required-features = ["mcp-streamable-http"]
+
+[[test]]
+name = "external_agent_conformance"
+path = "tests/external_agent_conformance.rs"
+required-features = ["tools-mcp", "mcp-streamable-http"]
 
 [[test]]
 name = "tool_authorization"
