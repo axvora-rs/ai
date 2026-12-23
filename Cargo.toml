@@ -15,7 +15,7 @@ a2a = { package = "a2a-lf", version = "=0.4.3", default-features = false }
 a2a-client = { package = "a2a-client-lf", version = "=0.3.0", default-features = false }
 a2a-server = { package = "a2a-server-lf", version = "=0.6.0", default-features = false }
 async-trait = "0.1"
-axvora-jobs = { version = "0.2.1", git = "https://github.com/axvora-rs/messaging", rev = "be266374ad8afb37294cb93cdad44bc7ce18482f", default-features = false }
+axvora-jobs = { version = "0.2.1", git = "https://github.com/axvora-rs/messaging", rev = "b6e94dade15d6c1fcab47ad8115a2489c5b1676b", default-features = false }
 axvora-workflow = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "4c3082b2d500300f1bc581c31dab6921fd39b06e", default-features = false }
 axvora-audit = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "4c3082b2d500300f1bc581c31dab6921fd39b06e", default-features = false }
 axvora-tenancy = { version = "0.2.1", git = "https://github.com/axvora-rs/identity", rev = "b607cbb61dcc3936a8065572364012fd3ce7335e", default-features = false }

@@ -342,7 +342,7 @@ dependencies = [
 [[package]]
 name = "axvora-jobs"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/messaging?rev=be266374ad8afb37294cb93cdad44bc7ce18482f#be266374ad8afb37294cb93cdad44bc7ce18482f"
+source = "git+https://github.com/axvora-rs/messaging?rev=b6e94dade15d6c1fcab47ad8115a2489c5b1676b#b6e94dade15d6c1fcab47ad8115a2489c5b1676b"
 dependencies = [
  "async-trait",
  "axvora-tenancy",
