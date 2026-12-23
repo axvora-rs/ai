@@ -12,6 +12,7 @@ README.md
 SECURITY.md
 crates/**
 deny.toml
+.cargo/audit.toml
 docs/**
 tools/confidentiality/**
 

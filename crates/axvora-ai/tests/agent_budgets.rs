@@ -382,7 +382,10 @@ async fn dlp_blocks_sensitive_model_input_before_the_model_runs() {
         setup_with_allowed_tools(&[final_output], false, 32, BTreeSet::new(), Some(policy));
     let mut request = request("run-dlp-block", None);
     request.input = "contact alice@example.test".to_owned();
-    assert_eq!(agent.run(request).await, Err(AgentError::InvalidModelOutput));
+    assert_eq!(
+        agent.run(request).await,
+        Err(AgentError::InvalidModelOutput)
+    );
     assert_eq!(model_calls.load(Ordering::SeqCst), 0);
 }
 

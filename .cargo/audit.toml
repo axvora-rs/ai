@@ -1,0 +1,5 @@
+[advisories]
+ignore = [
+  # RUSTSEC-2026-0543; owner AXVORA maintainers; expires 2027-01-05 (UTC).
+  "RUSTSEC-2026-0543",
+]

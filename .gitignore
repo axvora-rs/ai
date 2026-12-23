@@ -61,3 +61,8 @@ __pycache__/
 **/.harness/blockers.json
 **/.harness/lessons.json
 **/.harness/handoff.md
+
+# Tracked cargo-audit exception config (must remain reviewable).
+!.cargo/
+!.cargo/audit.toml
+!**/.cargo/audit.toml
