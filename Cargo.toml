@@ -10,15 +10,15 @@ readme = "README.md"
 rust-version = "1.94"
 
 [workspace.dependencies]
-axvora-core = { version = "0.2.1", git = "https://github.com/axvora-rs/foundation", rev = "45c0b402fa7f35187302823d7a93ad5506271cdb" }
+axvora-core = { version = "0.2.1", git = "https://github.com/axvora-rs/foundation", rev = "fad916c4923844d9d6f160fd82b12a5fb96d7820" }
 a2a = { package = "a2a-lf", version = "=0.4.3", default-features = false }
 a2a-client = { package = "a2a-client-lf", version = "=0.3.0", default-features = false }
 a2a-server = { package = "a2a-server-lf", version = "=0.6.0", default-features = false }
 async-trait = "0.1"
-axvora-jobs = { version = "0.2.1", git = "https://github.com/axvora-rs/messaging", rev = "03dd3c84527850a18b1b43db343c4b544e8c0c20", default-features = false }
-axvora-workflow = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "268eb58b0a06d14ef5a71fa6c6baf4559df31fb4", default-features = false }
-axvora-audit = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "268eb58b0a06d14ef5a71fa6c6baf4559df31fb4", default-features = false }
-axvora-tenancy = { version = "0.2.1", git = "https://github.com/axvora-rs/identity", rev = "c68ed028dacffecbd81daef6995f474e7ee64d51", default-features = false }
+axvora-jobs = { version = "0.2.1", git = "https://github.com/axvora-rs/messaging", rev = "925920f94889d224f31e8cc4289bde1d384d2abe", default-features = false }
+axvora-workflow = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "5f853a9622e2bbe3bcaed0a22e62364048ca5988", default-features = false }
+axvora-audit = { version = "0.2.1", git = "https://github.com/axvora-rs/enterprise", rev = "5f853a9622e2bbe3bcaed0a22e62364048ca5988", default-features = false }
+axvora-tenancy = { version = "0.2.1", git = "https://github.com/axvora-rs/identity", rev = "a19e323ba4aad500a67e49ee589d3b6ccec33faa", default-features = false }
 futures-util = "0.3"
 genai = { version = "=0.7.7", default-features = false, features = ["rustls-tls"] }
 jsonschema = { version = "=0.64.1", default-features = false }
