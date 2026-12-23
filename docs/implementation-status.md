@@ -4,7 +4,7 @@
 |---|---|
 | Scope | `ai` repository - crate `axvora-ai` |
 | Snapshot date | 2026-12-23 |
-| Version sources | workspace `0.2.1`; crates.io max `0.2.0`; git tags `v0.0.1`; release-policy line `0.0.2` - under reconciliation (coordinator `docs/release/version-policy.md`) |
+| Version sources | workspace `0.2.1`; crates.io max `0.2.0`; git tags `v0.0.1`; release-policy line `0.2.1` authoritative (maintainer decision 2026-12-23; coordinator `docs/release/version-policy.md`) |
 | Authority | Source under `crates/axvora-ai/src/`, tests under `crates/axvora-ai/tests/`, and `Cargo.toml`. Where a document disagrees with source, source wins and the discrepancy is reported (DA-K4) |
 
 Status dimensions follow DA-K2. This is a documentation-only snapshot: `cargo`

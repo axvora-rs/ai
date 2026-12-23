@@ -17,16 +17,23 @@
 
 Optional provider-neutral AI contracts for AXVORA, with opt-in model providers, tools, MCP, agents, retrieval, memory, and A2A protocols. Provider calls and external service access are not required for local contract tests.
 
-## Install (0.0.1 line)
+## Install (pin 0.2.1 explicitly)
 
 ```toml
 [dependencies]
-axvora-ai = "0.0.1"
+axvora-ai = "0.2.1"
 ```
 
-Requires Rust 1.94 or newer. Pre-1.0: APIs may change between minor releases. There is no GitHub release/tag yet — crates.io is the version record.
+Requires Rust 1.94 or newer. Pre-1.0: APIs may change between minor releases.
+The authoritative ecosystem line is `0.2.1`; pin it explicitly — a bare
+`cargo add` resolves the historical `0.2.0` artifact, a premature release kept
+only for transparency. Until `0.2.1` is published (publication requires
+separate authorization), pin the Git revision. This checkout's history carries
+the local `v0.0.1` tag; see [CHANGELOG.md](CHANGELOG.md) and the
+[version policy](https://github.com/axvora-rs/axvora/blob/master/docs/version-policy.md)
+(branch `master`, unreleased).
 
-Optional features include: `agents`, `multi-agent`, `a2a` / `a2a-client` / `a2a-server`, `mcp` / `mcp-stdio` / `mcp-streamable-http`, `tools` / `tools-mcp`, `embeddings`, `retrieval`, `vector`, `memory` (`memory-sqlite`, `memory-postgres`), `prompts`, `structured-output`, `workflows`, `evaluation`, `telemetry`, `provider-openai`, `provider-ollama`. The `provider-unsloth` feature is available in the 0.0.1 line.
+Optional features include: `agents`, `multi-agent`, `a2a` / `a2a-client` / `a2a-server`, `mcp` / `mcp-stdio` / `mcp-streamable-http`, `tools` / `tools-mcp`, `plugin-process`, `plugin-wasm`, `embeddings`, `retrieval`, `vector`, `memory` (`memory-sqlite`, `memory-postgres`, `memory-privacy`), `prompts`, `structured-output`, `workflows`, `evaluation`, `telemetry`, `provider-openai`, `provider-ollama`. The `provider-unsloth` feature is available in the 0.2.1 line.
 
 > Verification level: deterministic fixtures and provider conformance tests. No live vendor inference is claimed; see the [implementation status](https://github.com/axvora-rs/axvora/blob/master/docs/implementation-status.md).
 
