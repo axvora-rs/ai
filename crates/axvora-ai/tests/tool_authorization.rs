@@ -136,6 +136,7 @@ async fn mcp_lists_only_explicit_tools_and_authorizes_calls_outside_tool_argumen
         (BTreeSet::from(["orders.read".to_owned()]), false),
         (BTreeSet::new(), true),
     ] {
+        let expected_tools = if permissions.is_empty() { 0 } else { 1 };
         let (server_io, client_io) = tokio::io::duplex(16 * 1024);
         let server = ToolRegistryServer::new(
             registry.clone(),
@@ -159,8 +160,11 @@ async fn mcp_lists_only_explicit_tools_and_authorizes_calls_outside_tool_argumen
             .list_tools(None)
             .await
             .unwrap_or_else(|error| panic!("tools list succeeds: {error}"));
-        assert_eq!(listed.tools.len(), 1);
-        assert_eq!(listed.tools[0].name, "orders:visible/v1");
+        assert_eq!(listed.tools.len(), expected_tools);
+        assert_eq!(
+            listed.tools.first().map(|tool| tool.name.as_ref()),
+            (!expected_error).then_some("orders:visible/v1")
+        );
         let result = client
             .call_tool(
                 CallToolRequestParams::new("orders:visible/v1").with_arguments(

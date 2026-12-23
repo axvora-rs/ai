@@ -8,9 +8,9 @@ mod registry;
 pub use digest::descriptor_digest;
 pub use handler::ToolHandler;
 pub use model::{
-    ApprovalToken, IdempotencyPolicy, TenantScope, ToolAuditEvent, ToolAuditPhase, ToolDescriptor,
-    ToolError, ToolExecutionContext, ToolId, ToolLimits, ToolPolicy, ToolPrincipal, ToolSecurity,
-    ToolSideEffect,
+    ApprovalBinding, ApprovalToken, BoundApproval, IdempotencyPolicy, TenantScope, ToolAuditEvent,
+    ToolAuditPhase, ToolDescriptor, ToolError, ToolExecutionContext, ToolId, ToolLimits,
+    ToolPolicy, ToolPrincipal, ToolSecurity, ToolSideEffect, arguments_digest,
 };
 pub use registry::ToolRegistry;
 
@@ -151,6 +151,60 @@ mod tests {
                 .await,
             Err(ToolError::InvalidArguments)
         );
+        assert!(security.authorized.lock().await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn rejects_malformed_or_empty_principal_context() {
+        let mut registry = ToolRegistry::default();
+        registry
+            .register(descriptor("lookup", true), Echo)
+            .unwrap_or_else(|error| panic!("register valid tool: {error}"));
+        let security = AllowAll::default();
+        let id = ToolId::new("orders", "lookup", 1).unwrap_or_else(|_| panic!("valid test id"));
+
+        let mut missing_tenant = principal(&["orders.read"]);
+        missing_tenant.tenant_id = None;
+        assert_eq!(
+            registry
+                .execute(
+                    &id,
+                    &missing_tenant,
+                    serde_json::json!({"value": "ok"}),
+                    None,
+                    None,
+                    &security,
+                )
+                .await,
+            Err(ToolError::TenantRequired)
+        );
+
+        for (field, value) in [
+            ("tenant", Some(String::new())),
+            ("tenant", Some("tenant\n1".to_owned())),
+            ("principal", None),
+        ] {
+            let mut invalid = principal(&["orders.read"]);
+            if field == "tenant" {
+                invalid.tenant_id = value;
+            } else {
+                invalid.id = String::new();
+            }
+            assert_eq!(
+                registry
+                    .execute(
+                        &id,
+                        &invalid,
+                        serde_json::json!({"value": "ok"}),
+                        None,
+                        None,
+                        &security,
+                    )
+                    .await,
+                Err(ToolError::InvalidPrincipal),
+                "{field}"
+            );
+        }
         assert!(security.authorized.lock().await.is_empty());
     }
 

@@ -2,6 +2,7 @@ use std::{collections::BTreeSet, fmt, time::Duration};
 
 use async_trait::async_trait;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 /// A namespaced, major-versioned tool identifier.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -73,6 +74,33 @@ pub struct ToolPrincipal {
     pub tenant_id: Option<String>,
     /// Permissions issued by the application's authorization layer.
     pub permissions: BTreeSet<String>,
+}
+
+impl ToolPrincipal {
+    /// Rejects empty, oversized, or control-character-bearing identity values.
+    /// A missing tenant stays `None`; an empty string is never a tenant.
+    pub fn validate(&self) -> Result<(), ToolError> {
+        let valid = |value: &str| {
+            !value.is_empty()
+                && value.len() <= 256
+                && !value.chars().any(char::is_control)
+                && !value.trim().is_empty()
+        };
+        if !valid(&self.id) {
+            return Err(ToolError::InvalidPrincipal);
+        }
+        if self
+            .tenant_id
+            .as_deref()
+            .is_some_and(|tenant| !valid(tenant))
+        {
+            return Err(ToolError::InvalidPrincipal);
+        }
+        if self.permissions.iter().any(|permission| !valid(permission)) {
+            return Err(ToolError::InvalidPrincipal);
+        }
+        Ok(())
+    }
 }
 
 /// Whether executing a tool may mutate application or external state.
@@ -179,6 +207,89 @@ impl ApprovalToken {
     }
 }
 
+/// SHA-256 of the canonical JSON serialization used to bind tool arguments.
+pub fn arguments_digest(arguments: &Value) -> Result<String, ToolError> {
+    let input = serde_json::to_vec(arguments).map_err(|_| ToolError::SerializationFailed)?;
+    Ok(format!("{:x}", Sha256::digest(&input)))
+}
+
+/// Claims a host approval verifier established for one pending action.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ApprovalBinding {
+    /// Exact versioned tool identity.
+    pub tool_id: String,
+    /// Digest of the exact arguments.
+    pub arguments_sha256: String,
+    /// Authenticated principal that requested the action.
+    pub principal_id: String,
+    /// Authorized tenant, if the principal has one.
+    pub tenant_id: Option<String>,
+    /// Absolute expiry in UTC Unix seconds.
+    pub expires_at_unix_seconds: u64,
+}
+
+/// Approval token paired with its verified claims.
+#[derive(Clone)]
+pub struct BoundApproval {
+    token: ApprovalToken,
+    binding: ApprovalBinding,
+}
+
+impl BoundApproval {
+    /// Pairs an opaque token with claims already verified by the host.
+    pub fn new(token: ApprovalToken, binding: ApprovalBinding) -> Self {
+        Self { token, binding }
+    }
+
+    /// Opaque token passed to the registry authorizer.
+    pub fn token(&self) -> &ApprovalToken {
+        &self.token
+    }
+
+    /// Verified claims this approval is bound to.
+    pub fn binding(&self) -> &ApprovalBinding {
+        &self.binding
+    }
+
+    /// Requires the approval to match this exact action, principal, tenant,
+    /// and an unexpired deadline. A mismatch is an authorization failure, never
+    /// a reason to reuse the token for another action.
+    pub fn verify(
+        &self,
+        tool_id: &str,
+        arguments_sha256: &str,
+        principal: &ToolPrincipal,
+        now_unix_seconds: u64,
+    ) -> Result<(), ToolError> {
+        let binding = &self.binding;
+        if binding.tool_id != tool_id
+            || binding.arguments_sha256 != arguments_sha256
+            || binding.principal_id != principal.id
+            || binding.tenant_id != principal.tenant_id
+            || binding.expires_at_unix_seconds <= now_unix_seconds
+        {
+            return Err(ToolError::ApprovalRequired);
+        }
+        Ok(())
+    }
+}
+
+impl fmt::Debug for BoundApproval {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("BoundApproval")
+            .field("token", &"[REDACTED]")
+            .field("tool_id", &self.binding.tool_id)
+            .field("principal_present", &!self.binding.principal_id.is_empty())
+            .field("tenant_present", &self.binding.tenant_id.is_some())
+            .field(
+                "expires_at_unix_seconds",
+                &self.binding.expires_at_unix_seconds,
+            )
+            .finish()
+    }
+}
+
 /// Execution context constructed only after authorization succeeds.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ToolExecutionContext {
@@ -259,6 +370,9 @@ pub enum ToolError {
     /// Arguments do not match the reviewed input schema or size limit.
     #[error("tool arguments are invalid")]
     InvalidArguments,
+    /// Tool principal identity or tenant context is malformed.
+    #[error("tool principal is invalid")]
+    InvalidPrincipal,
     /// Caller lacks a required permission.
     #[error("tool authorization denied")]
     Unauthorized,
