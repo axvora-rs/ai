@@ -6,6 +6,9 @@
 pub const AI_MEMORY_PROTOCOL_VERSION: u32 = 1;
 
 mod error;
+#[cfg(feature = "memory-privacy")]
+#[doc = include_str!("../../docs/memory-privacy.md")]
+pub mod privacy;
 mod service;
 mod types;
 
@@ -19,6 +22,8 @@ pub mod postgres;
 pub mod sqlite;
 
 pub use error::MemoryError;
+#[cfg(feature = "memory-privacy")]
+pub use privacy::{ClassifiedMemory, ClassifiedMemoryError, ClassifiedMemoryRecord};
 pub use service::{InMemoryBackend, MemoryBackend, MemoryService};
 pub use types::{
     MemoryPolicy, MemoryProvenance, MemoryRecord, MemoryScope, MemorySensitivity, MemoryWrite,

@@ -119,7 +119,7 @@ impl MemoryService {
         self.backend.purge_expired_all(now_unix).await
     }
 
-    fn prepare(
+    pub(super) fn prepare(
         &self,
         scope: &MemoryScope,
         write: MemoryWrite,
