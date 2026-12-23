@@ -10,7 +10,7 @@ rust-version.workspace = true
 description = "Optional provider-neutral AI contracts for AXVORA."
 
 [dependencies]
-axvora-core.workspace = true
+axvora-core = { workspace = true, optional = true }
 axvora-audit = { workspace = true, optional = true }
 a2a = { workspace = true, optional = true }
 a2a-client = { workspace = true, optional = true }
@@ -59,7 +59,7 @@ tools = ["dep:jsonschema", "dep:serde_json", "dep:sha2"]
 plugin-process = ["tokio/process"]
 plugin-wasm = ["dep:wasmi"]
 tools-mcp = ["tools", "mcp"]
-agents = ["tools"]
+agents = ["tools", "dep:axvora-core"]
 multi-agent = ["agents"]
 a2a = ["dep:a2a", "dep:url"]
 a2a-client = ["a2a", "dep:a2a-client", "dep:reqwest", "a2a-client/rustls-tls"]
