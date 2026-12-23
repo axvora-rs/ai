@@ -318,7 +318,7 @@ dependencies = [
 [[package]]
 name = "axvora-audit"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/enterprise?rev=0f18f9e37189955b6f1bea7f7b9f3c03ea16930b#0f18f9e37189955b6f1bea7f7b9f3c03ea16930b"
+source = "git+https://github.com/axvora-rs/enterprise?rev=5c7e382be7ab47997290417df70adaf33d734c7f#5c7e382be7ab47997290417df70adaf33d734c7f"
 dependencies = [
  "async-trait",
  "axvora-tenancy",
@@ -332,7 +332,7 @@ dependencies = [
 [[package]]
 name = "axvora-core"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/foundation?rev=e3f04e1d994fba5116be5702cb58bbca2cc8305c#e3f04e1d994fba5116be5702cb58bbca2cc8305c"
+source = "git+https://github.com/axvora-rs/foundation?rev=2d5ef3f009c83dfae8ef8f59cc3cc1f514284455#2d5ef3f009c83dfae8ef8f59cc3cc1f514284455"
 dependencies = [
  "async-trait",
  "serde",
@@ -342,7 +342,7 @@ dependencies = [
 [[package]]
 name = "axvora-jobs"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/messaging?rev=7e8fd7ca8bebaa5a5ca788df9d2bdd9ac7da6eec#7e8fd7ca8bebaa5a5ca788df9d2bdd9ac7da6eec"
+source = "git+https://github.com/axvora-rs/messaging?rev=468ba0dd80c2c2f20bf10906b04f25f9d2ee31e3#468ba0dd80c2c2f20bf10906b04f25f9d2ee31e3"
 dependencies = [
  "async-trait",
  "axvora-tenancy",
@@ -361,7 +361,7 @@ dependencies = [
 [[package]]
 name = "axvora-tenancy"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/identity?rev=75d1d57ea8341068e399f4bd774efbdac5e36d44#75d1d57ea8341068e399f4bd774efbdac5e36d44"
+source = "git+https://github.com/axvora-rs/identity?rev=b607cbb61dcc3936a8065572364012fd3ce7335e#b607cbb61dcc3936a8065572364012fd3ce7335e"
 dependencies = [
  "serde",
  "serde_json",
@@ -371,7 +371,7 @@ dependencies = [
 [[package]]
 name = "axvora-workflow"
 version = "0.2.1"
-source = "git+https://github.com/axvora-rs/enterprise?rev=0f18f9e37189955b6f1bea7f7b9f3c03ea16930b#0f18f9e37189955b6f1bea7f7b9f3c03ea16930b"
+source = "git+https://github.com/axvora-rs/enterprise?rev=5c7e382be7ab47997290417df70adaf33d734c7f#5c7e382be7ab47997290417df70adaf33d734c7f"
 dependencies = [
  "jiff 1.1.1",
  "serde",
