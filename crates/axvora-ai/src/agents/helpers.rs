@@ -62,15 +62,35 @@ pub(super) fn needs_approval(descriptor: &crate::tools::ToolDescriptor) -> bool 
 
 pub(super) fn action_idempotency_key(
     run_id: &str,
+    principal: &crate::tools::ToolPrincipal,
     action: &PendingToolAction,
 ) -> Result<String, AgentError> {
     let bytes = serde_json::to_vec(&serde_json::json!({
         "run_id": run_id,
+        "principal_id": principal.id,
+        "tenant_id": principal.tenant_id,
         "tool_id": action.tool_id,
         "arguments": action.arguments,
     }))
     .map_err(|_| AgentError::InvalidModelOutput)?;
     Ok(format!("agent-{:x}", Sha256::digest(bytes)))
+}
+
+pub(super) fn apply_dlp(
+    policy: Option<&axvora_core::DlpPolicy>,
+    value: &str,
+) -> Result<String, AgentError> {
+    let Some(policy) = policy else {
+        return Ok(value.to_owned());
+    };
+    let inspection = policy.inspect(value).map_err(|_| AgentError::DlpBlocked)?;
+    match inspection.decision(policy) {
+        axvora_core::DlpDecision::Allow => Ok(value.to_owned()),
+        axvora_core::DlpDecision::Redact => inspection
+            .redact(policy, value)
+            .map_err(|_| AgentError::DlpBlocked),
+        axvora_core::DlpDecision::Block => Err(AgentError::DlpBlocked),
+    }
 }
 
 pub(super) fn ensure_live(
@@ -115,5 +135,36 @@ pub(super) fn map_model_error(error: ModelError) -> AgentError {
 impl From<ToolError> for AgentError {
     fn from(_: ToolError) -> Self {
         Self::ToolFailed
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+    use crate::tools::ToolPrincipal;
+
+    fn principal(tenant: &str) -> ToolPrincipal {
+        ToolPrincipal {
+            id: "principal-1".to_owned(),
+            tenant_id: Some(tenant.to_owned()),
+            permissions: BTreeSet::new(),
+        }
+    }
+
+    #[test]
+    fn idempotency_keys_are_scoped_to_principal_and_tenant() {
+        let action = PendingToolAction {
+            tool_id: "contracts:approve/v1".to_owned(),
+            descriptor_sha256: "digest".to_owned(),
+            arguments: serde_json::json!({"contract": "C-7"}),
+        };
+        let first = action_idempotency_key("run-1", &principal("tenant-a"), &action)
+            .unwrap_or_else(|error| panic!("{error:?}"));
+        let second = action_idempotency_key("run-1", &principal("tenant-b"), &action)
+            .unwrap_or_else(|error| panic!("{error:?}"));
+        assert_ne!(first, second);
+        assert!(!first.contains("tenant-a"));
     }
 }

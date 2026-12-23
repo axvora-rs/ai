@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::{fmt, time::Duration};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use crate::{
     ChatMessage, ModelId, RoutingPolicy,
-    tools::{ApprovalToken, ToolPrincipal},
+    tools::{BoundApproval, ToolPrincipal},
 };
 
 /// Hard limits for a single-agent run.
@@ -37,8 +37,12 @@ pub struct AgentConfig {
     pub model: ModelId,
     /// Trusted provider, region, locality, and classification constraints for each model call.
     pub routing_policy: RoutingPolicy,
+    /// Tools this agent may propose or resume. Empty means no tools.
+    pub allowed_tools: std::collections::BTreeSet<String>,
     /// JSON Schema for the final typed output.
     pub output_schema: Value,
+    /// Optional content policy for input, context, tool results, and output.
+    pub dlp: Option<axvora_core::DlpPolicy>,
     /// Per-run resource limits.
     pub budgets: AgentBudgets,
 }
@@ -55,8 +59,8 @@ pub struct AgentRequest {
     pub context: Vec<ChatMessage>,
     /// Caller cancellation signal.
     pub cancellation: CancellationToken,
-    /// Approval token for a previously checkpointed consequential action.
-    pub approval: Option<ApprovalToken>,
+    /// Verified approval claims for a previously checkpointed consequential action.
+    pub approval: Option<BoundApproval>,
 }
 
 /// State of an agent run returned to the caller.
@@ -133,7 +137,7 @@ pub enum AgentCheckpointState {
 }
 
 /// Exact model-proposed action retained for approval and recovery.
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Eq, PartialEq, Serialize, Deserialize)]
 pub struct PendingToolAction {
     /// Versioned registry identity.
     pub tool_id: String,
@@ -141,6 +145,17 @@ pub struct PendingToolAction {
     pub descriptor_sha256: String,
     /// Untrusted model-proposed arguments validated by the registry before execution.
     pub arguments: Value,
+}
+
+impl fmt::Debug for PendingToolAction {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("PendingToolAction")
+            .field("tool_id", &self.tool_id)
+            .field("descriptor_sha256", &self.descriptor_sha256)
+            .field("arguments", &"[REDACTED]")
+            .finish()
+    }
 }
 
 /// Application-owned durable checkpoint storage with atomic revision checks.
@@ -200,6 +215,9 @@ pub enum AgentError {
     /// Caller cancelled the run.
     #[error("agent run was cancelled")]
     Cancelled,
+    /// A payload was blocked by the configured data-loss policy.
+    #[error("agent payload was blocked by data-loss prevention")]
+    DlpBlocked,
     /// Run deadline expired.
     #[error("agent run deadline exceeded")]
     DeadlineExceeded,
