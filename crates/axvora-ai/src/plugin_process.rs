@@ -336,8 +336,14 @@ mod tests {
 
     use super::*;
 
+    /// Resolve system binaries through the real inode. Linux `/bin/sh` and
+    /// `/usr/bin/env` are often symlinks; production validation rejects those.
+    fn resolved(path: &str) -> PathBuf {
+        std::fs::canonicalize(path).unwrap_or_else(|error| panic!("resolve {path}: {error}"))
+    }
+
     fn shell(script: &str) -> PluginProcessConfig {
-        PluginProcessConfig::new("/bin/sh")
+        PluginProcessConfig::new(resolved("/bin/sh"))
             .and_then(|config| config.with_args(["-c", script]))
             .unwrap_or_else(|error| panic!("{error}"))
     }
@@ -370,13 +376,15 @@ mod tests {
 
     #[test]
     fn sandbox_launcher_is_composed_before_the_plugin() {
-        let launcher = SandboxLauncher::new("/usr/bin/env", ["AXVORA_SANDBOX=active"])
+        let env = resolved("/usr/bin/env");
+        let sh = resolved("/bin/sh");
+        let launcher = SandboxLauncher::new(&env, ["AXVORA_SANDBOX=active"])
             .unwrap_or_else(|error| panic!("{error}"));
         let config = shell("printf ok").with_sandbox(launcher);
         let (program, args) = config.argv();
-        assert_eq!(program, std::path::Path::new("/usr/bin/env"));
+        assert_eq!(program, env.as_path());
         assert_eq!(args[0], "AXVORA_SANDBOX=active");
-        assert_eq!(args[1], "/bin/sh");
+        assert_eq!(args[1], sh.to_string_lossy());
         assert_eq!(args[2], "-c");
         assert_eq!(args[3], "printf ok");
     }
