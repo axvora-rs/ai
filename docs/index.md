@@ -7,7 +7,7 @@
 | Documentation entry point (L1) | `docs/index.md` (this file) |
 | Repository entry point | [`README.md`](../README.md) |
 | Snapshot date | 2026-12-23 |
-| Version sources | workspace `0.2.1`; crates.io max `0.2.0`; git tags `v0.0.1`; release-policy line `0.0.2` - under reconciliation (coordinator `docs/release/version-policy.md`) |
+| Version sources | workspace `0.2.1`; crates.io max `0.2.0`; git tags `v0.0.1`; release-policy line `0.2.1` authoritative (maintainer decision 2026-12-23; coordinator `docs/release/version-policy.md`) |
 
 This index is the discovery entry point for repository documentation (DA-S4,
 DA-D1). It routes to the authoritative documents; it does not restate their
@@ -168,4 +168,4 @@ All links are to the current default-branch state, labelled **unreleased**
 
 ## Release
 
-- [Version policy](version-policy.md) - declared release line and pinning guidance; ecosystem version sources are under reconciliation.
+- [Version policy](version-policy.md) - authoritative release line (`0.2.1`, maintainer decision 2026-12-23) and pinning guidance.
