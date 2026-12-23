@@ -37,14 +37,19 @@ pub struct AgentConfig {
     pub model: ModelId,
     /// Trusted provider, region, locality, and classification constraints for each model call.
     pub routing_policy: RoutingPolicy,
-    /// Tools this agent may propose or resume. Empty means no tools.
-    pub allowed_tools: std::collections::BTreeSet<String>,
     /// JSON Schema for the final typed output.
     pub output_schema: Value,
-    /// Optional content policy for input, context, tool results, and output.
-    pub dlp: Option<axvora_core::DlpPolicy>,
     /// Per-run resource limits.
     pub budgets: AgentBudgets,
+}
+
+/// Additive tool allowlist and content-policy settings for an agent.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct AgentSecurityConfig {
+    /// Tools this agent may propose or resume. Empty means no tools.
+    pub allowed_tools: std::collections::BTreeSet<String>,
+    /// Optional content policy for input, context, tool results, and output.
+    pub dlp: Option<axvora_core::DlpPolicy>,
 }
 
 /// Caller request with explicit context and trusted identity.
@@ -227,7 +232,4 @@ pub enum AgentError {
     /// Tool registry rejected execution.
     #[error("agent tool execution failed")]
     ToolFailed,
-    /// A payload was blocked by the configured data-loss policy.
-    #[error("agent payload was blocked by data-loss prevention")]
-    DlpBlocked,
 }

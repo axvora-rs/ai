@@ -26,7 +26,7 @@ impl Agent {
         deadline: Instant,
     ) -> Result<Value, AgentError> {
         ensure_live(&request.cancellation, deadline)?;
-        if !self.config.allowed_tools.contains(&action.tool_id) {
+        if !self.agent_security.allowed_tools.contains(&action.tool_id) {
             return Err(AgentError::ToolFailed);
         }
         let descriptor = self

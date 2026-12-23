@@ -8,11 +8,14 @@ use crate::{
 };
 
 use super::helpers::valid_id;
-use super::types::{AgentCheckpointStore, AgentConfig, AgentContextProvider, AgentError};
+use super::types::{
+    AgentCheckpointStore, AgentConfig, AgentContextProvider, AgentError, AgentSecurityConfig,
+};
 
 /// Runs a bounded agent with explicit authorization and checkpoint handling.
 pub struct Agent {
     pub(super) config: AgentConfig,
+    pub(super) agent_security: AgentSecurityConfig,
     pub(super) output_validator: Validator,
     pub(super) gateway: Arc<PolicyModelGateway>,
     pub(super) tools: Arc<ToolRegistry>,
@@ -23,8 +26,28 @@ pub struct Agent {
 
 impl Agent {
     /// Validates configuration and composes application-provided runtime boundaries.
+    /// Uses default agent security (no tools, no DLP).
     pub fn new(
         config: AgentConfig,
+        gateway: Arc<PolicyModelGateway>,
+        tools: Arc<ToolRegistry>,
+        security: Arc<dyn ToolSecurity>,
+        checkpoints: Arc<dyn AgentCheckpointStore>,
+    ) -> Result<Self, AgentError> {
+        Self::new_with_security(
+            config,
+            AgentSecurityConfig::default(),
+            gateway,
+            tools,
+            security,
+            checkpoints,
+        )
+    }
+
+    /// Validates configuration with an explicit tool allowlist and DLP policy.
+    pub fn new_with_security(
+        config: AgentConfig,
+        agent_security: AgentSecurityConfig,
         gateway: Arc<PolicyModelGateway>,
         tools: Arc<ToolRegistry>,
         security: Arc<dyn ToolSecurity>,
@@ -46,6 +69,7 @@ impl Agent {
             .map_err(|_| AgentError::InvalidConfiguration)?;
         Ok(Self {
             config,
+            agent_security,
             output_validator,
             gateway,
             tools,

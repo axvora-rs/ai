@@ -87,17 +87,17 @@ impl ToolPrincipal {
                 && !value.trim().is_empty()
         };
         if !valid(&self.id) {
-            return Err(ToolError::InvalidPrincipal);
+            return Err(ToolError::InvalidArguments);
         }
         if self
             .tenant_id
             .as_deref()
             .is_some_and(|tenant| !valid(tenant))
         {
-            return Err(ToolError::InvalidPrincipal);
+            return Err(ToolError::TenantRequired);
         }
         if self.permissions.iter().any(|permission| !valid(permission)) {
-            return Err(ToolError::InvalidPrincipal);
+            return Err(ToolError::InvalidArguments);
         }
         Ok(())
     }
@@ -406,7 +406,4 @@ pub enum ToolError {
     /// JSON serialization failed.
     #[error("tool data could not be serialized")]
     SerializationFailed,
-    /// Tool principal identity or tenant context is malformed.
-    #[error("tool principal is invalid")]
-    InvalidPrincipal,
 }

@@ -15,7 +15,7 @@ use axvora_ai::{
     RouteCandidate, RoutingPolicy, TokenUsage,
     agents::{
         Agent, AgentBudgets, AgentCheckpoint, AgentCheckpointState, AgentCheckpointStore,
-        AgentConfig, AgentError, AgentRequest, AgentRunStatus,
+        AgentConfig, AgentError, AgentRequest, AgentRunStatus, AgentSecurityConfig,
     },
     tools::{
         ApprovalBinding, ApprovalToken, BoundApproval, IdempotencyPolicy, TenantScope,
@@ -288,19 +288,21 @@ fn setup_with_allowed_tools(
         .register(descriptor(), CountTool(calls.clone(), tool_fails))
         .unwrap_or_else(|error| panic!("tool registers: {error}"));
     let checkpoints = Arc::new(Checkpoints::default());
-    let agent = Agent::new(
+    let agent = Agent::new_with_security(
         AgentConfig {
             name: "contract-assistant".to_owned(),
             instructions: "Return a JSON decision.".to_owned(),
             model: model_id,
             routing_policy,
-            allowed_tools,
             output_schema: serde_json::json!({"type": "object", "required": ["answer"], "properties": {"answer": {"type": "string"}}}),
-            dlp,
             budgets: AgentBudgets {
                 max_steps: 3, max_tool_calls: 1, max_tokens, max_context_bytes: 4096,
                 timeout: Duration::from_secs(3),
             },
+        },
+        AgentSecurityConfig {
+            allowed_tools,
+            dlp,
         },
         gateway, Arc::new(tools), Arc::new(Security), checkpoints.clone(),
     ).unwrap_or_else(|error| panic!("agent config is valid: {error}"));
@@ -380,7 +382,7 @@ async fn dlp_blocks_sensitive_model_input_before_the_model_runs() {
         setup_with_allowed_tools(&[final_output], false, 32, BTreeSet::new(), Some(policy));
     let mut request = request("run-dlp-block", None);
     request.input = "contact alice@example.test".to_owned();
-    assert_eq!(agent.run(request).await, Err(AgentError::DlpBlocked));
+    assert_eq!(agent.run(request).await, Err(AgentError::InvalidModelOutput));
     assert_eq!(model_calls.load(Ordering::SeqCst), 0);
 }
 

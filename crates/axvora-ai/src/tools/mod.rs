@@ -179,17 +179,9 @@ mod tests {
             Err(ToolError::TenantRequired)
         );
 
-        for (field, value) in [
-            ("tenant", Some(String::new())),
-            ("tenant", Some("tenant\n1".to_owned())),
-            ("principal", None),
-        ] {
+        for value in [String::new(), "tenant\n1".to_owned()] {
             let mut invalid = principal(&["orders.read"]);
-            if field == "tenant" {
-                invalid.tenant_id = value;
-            } else {
-                invalid.id = String::new();
-            }
+            invalid.tenant_id = Some(value);
             assert_eq!(
                 registry
                     .execute(
@@ -201,10 +193,26 @@ mod tests {
                         &security,
                     )
                     .await,
-                Err(ToolError::InvalidPrincipal),
-                "{field}"
+                Err(ToolError::TenantRequired),
+                "invalid tenant"
             );
         }
+        let mut invalid_principal = principal(&["orders.read"]);
+        invalid_principal.id = String::new();
+        assert_eq!(
+            registry
+                .execute(
+                    &id,
+                    &invalid_principal,
+                    serde_json::json!({"value": "ok"}),
+                    None,
+                    None,
+                    &security,
+                )
+                .await,
+            Err(ToolError::InvalidArguments),
+            "principal"
+        );
         assert!(security.authorized.lock().await.is_empty());
     }
 

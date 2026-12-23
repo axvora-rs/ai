@@ -205,7 +205,10 @@ impl Agent {
                         .map(|message| {
                             Ok(ChatMessage {
                                 role: message.role,
-                                content: apply_dlp(self.config.dlp.as_ref(), &message.content)?,
+                                content: apply_dlp(
+                                    self.agent_security.dlp.as_ref(),
+                                    &message.content,
+                                )?,
                             })
                         })
                         .collect::<Result<Vec<_>, AgentError>>()?;
@@ -275,12 +278,13 @@ impl Agent {
                 .map_err(|_| AgentError::InvalidModelOutput)?;
             match decision {
                 AgentDecision::Final { output } => {
-                    let output = match self.config.dlp.as_ref() {
+                    let output = match self.agent_security.dlp.as_ref() {
                         Some(policy) => {
                             let rendered = serde_json::to_string(&output)
-                                .map_err(|_| AgentError::DlpBlocked)?;
+                                .map_err(|_| AgentError::InvalidModelOutput)?;
                             let redacted = apply_dlp(Some(policy), &rendered)?;
-                            serde_json::from_str(&redacted).map_err(|_| AgentError::DlpBlocked)?
+                            serde_json::from_str(&redacted)
+                                .map_err(|_| AgentError::InvalidModelOutput)?
                         }
                         None => output,
                     };
@@ -303,7 +307,7 @@ impl Agent {
                     if checkpoint.tool_calls >= self.config.budgets.max_tool_calls {
                         return Err(AgentError::BudgetExceeded);
                     }
-                    if !self.config.allowed_tools.contains(&tool_id) {
+                    if !self.agent_security.allowed_tools.contains(&tool_id) {
                         return Err(AgentError::ToolFailed);
                     }
                     let descriptor = self

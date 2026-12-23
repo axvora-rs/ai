@@ -83,13 +83,15 @@ pub(super) fn apply_dlp(
     let Some(policy) = policy else {
         return Ok(value.to_owned());
     };
-    let inspection = policy.inspect(value).map_err(|_| AgentError::DlpBlocked)?;
+    let inspection = policy
+        .inspect(value)
+        .map_err(|_| AgentError::InvalidModelOutput)?;
     match inspection.decision(policy) {
         axvora_core::DlpDecision::Allow => Ok(value.to_owned()),
         axvora_core::DlpDecision::Redact => inspection
             .redact(policy, value)
-            .map_err(|_| AgentError::DlpBlocked),
-        axvora_core::DlpDecision::Block => Err(AgentError::DlpBlocked),
+            .map_err(|_| AgentError::InvalidModelOutput),
+        axvora_core::DlpDecision::Block => Err(AgentError::InvalidModelOutput),
     }
 }
 
