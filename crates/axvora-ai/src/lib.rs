@@ -39,8 +39,14 @@ pub mod structured;
 mod telemetry;
 #[cfg(feature = "tools")]
 pub mod tools;
+
+#[cfg(feature = "plugin-process")]
+pub mod plugin_process;
+
 #[cfg(feature = "vector")]
 pub mod vector;
+#[cfg(feature = "plugin-wasm")]
+pub mod wasm_plugin;
 #[cfg(feature = "workflows")]
 pub mod workflows;
 

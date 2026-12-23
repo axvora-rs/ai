@@ -205,11 +205,14 @@ pub struct DelegationRequest {
     pub agent_id: String,
     /// Original principal identity and tenant, with permissions narrowed.
     pub principal: ToolPrincipal,
-    /// Explicit task input.
+    /// Explicit task input authored by the application for this node.
     pub input: String,
-    /// Original orchestration request shared with each selected agent.
+    /// Original orchestration request. Untrusted: delegates must render it as
+    /// data in a user message, never as a system or developer instruction.
     pub orchestration_input: String,
-    /// Results from completed dependency nodes only.
+    /// Results from completed dependency nodes only. Untrusted model output:
+    /// delegates must label it as data and must not merge it into trusted
+    /// instructions or permission decisions.
     pub dependency_outputs: BTreeMap<String, Value>,
     /// Root-relative graph depth.
     pub delegation_depth: usize,

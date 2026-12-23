@@ -4,8 +4,8 @@ use tokio::time::Instant;
 use crate::{ChatMessage, ChatRequest, ChatRole, RequestControl};
 
 use super::super::helpers::{
-    ensure_live, map_model_error, needs_approval, request_digest, requires_guardrails, run_control,
-    valid_id,
+    apply_dlp, ensure_live, map_model_error, needs_approval, request_digest, requires_guardrails,
+    run_control, valid_id,
 };
 use super::super::types::{
     AgentCheckpoint, AgentCheckpointState, AgentError, AgentRequest, AgentRunStatus,
@@ -85,6 +85,13 @@ impl Agent {
                         self.config.instructions
                     ),
                 }];
+                if request
+                    .context
+                    .iter()
+                    .any(|message| message.role != ChatRole::User)
+                {
+                    return Err(AgentError::InvalidConfiguration);
+                }
                 messages.extend(request.context.clone());
                 messages.extend(retrieved);
                 messages.push(ChatMessage {
@@ -192,13 +199,23 @@ impl Agent {
                         &request.cancellation,
                     )
                     .await?;
+                    let messages = checkpoint
+                        .messages
+                        .iter()
+                        .map(|message| {
+                            Ok(ChatMessage {
+                                role: message.role,
+                                content: apply_dlp(self.config.dlp.as_ref(), &message.content)?,
+                            })
+                        })
+                        .collect::<Result<Vec<_>, AgentError>>()?;
                     let response = self
                         .gateway
                         .complete(
                             &self.config.model,
                             &self.config.routing_policy,
                             ChatRequest {
-                                messages: checkpoint.messages.clone(),
+                                messages,
                                 max_output_tokens: Some(output_tokens),
                                 control: RequestControl::with_deadline(
                                     request.cancellation.clone(),
@@ -258,6 +275,15 @@ impl Agent {
                 .map_err(|_| AgentError::InvalidModelOutput)?;
             match decision {
                 AgentDecision::Final { output } => {
+                    let output = match self.config.dlp.as_ref() {
+                        Some(policy) => {
+                            let rendered = serde_json::to_string(&output)
+                                .map_err(|_| AgentError::DlpBlocked)?;
+                            let redacted = apply_dlp(Some(policy), &rendered)?;
+                            serde_json::from_str(&redacted).map_err(|_| AgentError::DlpBlocked)?
+                        }
+                        None => output,
+                    };
                     if !self.output_validator.is_valid(&output) {
                         return Err(AgentError::InvalidModelOutput);
                     }
@@ -276,6 +302,9 @@ impl Agent {
                 AgentDecision::Tool { tool_id, arguments } => {
                     if checkpoint.tool_calls >= self.config.budgets.max_tool_calls {
                         return Err(AgentError::BudgetExceeded);
+                    }
+                    if !self.config.allowed_tools.contains(&tool_id) {
+                        return Err(AgentError::ToolFailed);
                     }
                     let descriptor = self
                         .tools

@@ -26,6 +26,9 @@ impl Agent {
         deadline: Instant,
     ) -> Result<Value, AgentError> {
         ensure_live(&request.cancellation, deadline)?;
+        if !self.config.allowed_tools.contains(&action.tool_id) {
+            return Err(AgentError::ToolFailed);
+        }
         let descriptor = self
             .tools
             .find_descriptor(&action.tool_id)
@@ -38,8 +41,17 @@ impl Agent {
         if requires_guardrails(descriptor) {
             return Err(AgentError::ToolFailed);
         }
-        if needs_approval(descriptor) && request.approval.is_none() {
-            return Err(AgentError::ToolFailed);
+        if needs_approval(descriptor) {
+            let approval = request.approval.as_ref().ok_or(AgentError::ToolFailed)?;
+            let arguments_sha256 = crate::tools::arguments_digest(&action.arguments)
+                .map_err(|_| AgentError::ToolFailed)?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_err(|_| AgentError::ToolFailed)?
+                .as_secs();
+            approval
+                .verify(&action.tool_id, &arguments_sha256, &request.principal, now)
+                .map_err(|_| AgentError::ToolFailed)?;
         }
         if checkpoint.tool_calls >= self.config.budgets.max_tool_calls
             || checkpoint.tokens_used > u64::from(self.config.budgets.max_tokens)
@@ -62,7 +74,7 @@ impl Agent {
             .find_id(&action.tool_id)
             .ok_or(AgentError::ToolFailed)?;
         let cancellation = request.cancellation.child_token();
-        let key = action_idempotency_key(&request.run_id, &action)?;
+        let key = action_idempotency_key(&request.run_id, &request.principal, &action)?;
         let result = tokio::select! {
             biased;
             _ = cancellation.cancelled() => Err(AgentError::Cancelled),
@@ -72,7 +84,7 @@ impl Agent {
                 &id,
                 &request.principal,
                 action.arguments.clone(),
-                request.approval.as_ref(),
+                request.approval.as_ref().map(|approval| approval.token()),
                 Some(&key),
                 self.security.as_ref(),
                 cancellation.clone(),
