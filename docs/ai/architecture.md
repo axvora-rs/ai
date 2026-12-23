@@ -15,7 +15,7 @@ billable fallback plans require a shared idempotency key. The optional
 the AI gateway enforces cancellation and monotonic deadlines. These adapter
 features are implemented but their conformance suite is not yet verified. See
 [provider support](providers.md), the [compatibility matrix](compatibility-matrix.md),
-[ADR 0010](../adr/0010-ai-capability-boundary.md), and the
+[ADR 0010](https://github.com/axvora-rs/axvora/blob/master/docs/adr/0010-ai-capability-boundary.md) (unreleased, framework repository), and the
 [implementation status](../implementation-status.md) for decisions and scope.
 
 ## Capability-specific model contracts
