@@ -1,5 +1,4 @@
 use super::model::IdempotencyPolicy;
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, sync::Arc};
 
 use jsonschema::Validator;
@@ -174,6 +173,7 @@ impl ToolRegistry {
     ) -> Result<Value, ToolError> {
         let tool = self.tools.get(id).ok_or(ToolError::Unavailable)?;
         let descriptor = &tool.descriptor;
+        principal.validate()?;
         if !tool
             .descriptor
             .policy
@@ -205,7 +205,7 @@ impl ToolRegistry {
         {
             return Err(ToolError::InvalidArguments);
         }
-        let arguments_sha256 = format!("{:x}", Sha256::digest(&input));
+        let arguments_sha256 = crate::tools::arguments_digest(&arguments)?;
         security
             .authorize(
                 principal,

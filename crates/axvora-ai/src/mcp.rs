@@ -15,7 +15,7 @@ pub use rmcp::{ClientHandler, ClientServiceExt, ErrorData, ServerHandler, Servic
 /// Server adapter that exposes only explicitly registered application tools.
 #[cfg(feature = "tools")]
 pub mod tools {
-    use std::{borrow::Cow, future::Future, sync::Arc};
+    use std::{borrow::Cow, sync::Arc};
 
     use async_trait::async_trait;
     use rmcp::{
@@ -105,19 +105,31 @@ pub mod tools {
             )
         }
 
-        fn list_tools(
+        async fn list_tools(
             &self,
             request: Option<PaginatedRequestParams>,
-            _context: RequestContext<RoleServer>,
-        ) -> impl Future<Output = Result<ListToolsResult, ErrorData>> + Send + '_ {
+            context: RequestContext<RoleServer>,
+        ) -> Result<ListToolsResult, ErrorData> {
+            let identity = self
+                .principal_resolver
+                .resolve(&context)
+                .await
+                .map_err(|_| ErrorData::invalid_request("Tool authorization failed", None))?;
             let tools = self
                 .registry
                 .mcp_tools()
                 .into_iter()
+                .filter(|descriptor| {
+                    descriptor
+                        .policy
+                        .required_permissions
+                        .is_subset(&identity.principal.permissions)
+                        && (descriptor.policy.tenant_scope != crate::tools::TenantScope::Required
+                            || identity.principal.tenant_id.is_some())
+                })
                 .filter_map(Self::sdk_tool)
                 .collect::<Vec<_>>();
-            let result = paginate_tool_list(tools, request);
-            std::future::ready(result)
+            paginate_tool_list(tools, request)
         }
 
         fn get_tool(&self, name: &str) -> Option<Tool> {
