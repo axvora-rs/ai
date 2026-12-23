@@ -370,9 +370,6 @@ pub enum ToolError {
     /// Arguments do not match the reviewed input schema or size limit.
     #[error("tool arguments are invalid")]
     InvalidArguments,
-    /// Tool principal identity or tenant context is malformed.
-    #[error("tool principal is invalid")]
-    InvalidPrincipal,
     /// Caller lacks a required permission.
     #[error("tool authorization denied")]
     Unauthorized,
@@ -409,4 +406,7 @@ pub enum ToolError {
     /// JSON serialization failed.
     #[error("tool data could not be serialized")]
     SerializationFailed,
+    /// Tool principal identity or tenant context is malformed.
+    #[error("tool principal is invalid")]
+    InvalidPrincipal,
 }

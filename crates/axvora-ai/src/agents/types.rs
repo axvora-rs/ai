@@ -215,9 +215,6 @@ pub enum AgentError {
     /// Caller cancelled the run.
     #[error("agent run was cancelled")]
     Cancelled,
-    /// A payload was blocked by the configured data-loss policy.
-    #[error("agent payload was blocked by data-loss prevention")]
-    DlpBlocked,
     /// Run deadline expired.
     #[error("agent run deadline exceeded")]
     DeadlineExceeded,
@@ -230,4 +227,7 @@ pub enum AgentError {
     /// Tool registry rejected execution.
     #[error("agent tool execution failed")]
     ToolFailed,
+    /// A payload was blocked by the configured data-loss policy.
+    #[error("agent payload was blocked by data-loss prevention")]
+    DlpBlocked,
 }
