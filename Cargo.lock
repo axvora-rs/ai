@@ -318,7 +318,7 @@ dependencies = [
 [[package]]
 name = "axvora-audit"
 version = "0.2.2"
-source = "git+https://github.com/axvora-rs/enterprise?rev=9510818a2beecf53bd4f0a60b8dc4d4b7cd21e60#9510818a2beecf53bd4f0a60b8dc4d4b7cd21e60"
+source = "git+https://github.com/axvora-rs/enterprise?rev=7b99e3f62e7b0c6e6a8e131f6c25fc8dab8efe6b#7b99e3f62e7b0c6e6a8e131f6c25fc8dab8efe6b"
 dependencies = [
  "async-trait",
  "axvora-tenancy",
@@ -342,7 +342,7 @@ dependencies = [
 [[package]]
 name = "axvora-jobs"
 version = "0.2.2"
-source = "git+https://github.com/axvora-rs/messaging?rev=862473d810b576aa119a64579ea6ed1a3e70f536#862473d810b576aa119a64579ea6ed1a3e70f536"
+source = "git+https://github.com/axvora-rs/messaging?rev=6cfd32c1dc5249d7070d6cb58fe1cffc0ec02044#6cfd32c1dc5249d7070d6cb58fe1cffc0ec02044"
 dependencies = [
  "async-trait",
  "axvora-tenancy",
@@ -371,7 +371,7 @@ dependencies = [
 [[package]]
 name = "axvora-workflow"
 version = "0.2.2"
-source = "git+https://github.com/axvora-rs/enterprise?rev=9510818a2beecf53bd4f0a60b8dc4d4b7cd21e60#9510818a2beecf53bd4f0a60b8dc4d4b7cd21e60"
+source = "git+https://github.com/axvora-rs/enterprise?rev=7b99e3f62e7b0c6e6a8e131f6c25fc8dab8efe6b#7b99e3f62e7b0c6e6a8e131f6c25fc8dab8efe6b"
 dependencies = [
  "jiff 1.1.1",
  "serde",
