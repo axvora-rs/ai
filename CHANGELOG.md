@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-26
+
+Engineering quality & release checkpoint. Patch-line candidate on top of published `0.2.2`.
+
+### Fixed
+
+- A2A outbound HTTP requests are bounded by an explicit timeout (default
+  30s, configurable via `AgentEndpointPolicy::new_with_timeout`); the
+  original two-argument constructor is preserved. MCP descriptor lookup no
+  longer discloses schemas of permission- or tenant-scoped tools.
+
+### SemVer
+
+- `cargo semver-checks` vs published `0.2.2`: pass after the constructor
+  correction.
+
 ## [0.2.2] - 2026-12-24
 
 Foundation Consolidation & Developer Adoption. Package remains `axvora-ai`.
