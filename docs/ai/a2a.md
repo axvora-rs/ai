@@ -25,9 +25,12 @@ interface for protocol version 1.0, a supported JSON-RPC or HTTP+JSON binding,
 HTTPS (or explicitly enabled loopback HTTP), and an application allowlisted
 host. URL userinfo, query strings, and fragments are rejected. The adapter does
 not resolve DNS itself; hosts in the allowlist must be controlled by the
-application. Supply A2A authentication with the official SDK call interceptors
-and host-managed secret sources. Never forward a model-proposed URL or trust
-identity/tenant values from an Agent Card.
+application. Construct the policy with an explicit request timeout; it bounds
+connection establishment and the complete outbound HTTP request and response.
+Dropping the request future cancels the pending connection. Supply A2A
+authentication with the official SDK call interceptors and host-managed secret
+sources. Never forward a model-proposed URL or trust identity/tenant values
+from an Agent Card.
 
 The optional server SDK provides protocol routers and an `AgentExecutor`
 contract. The hosting application must configure `RequestAuthorizer`, tenant
@@ -47,6 +50,7 @@ arbitrary discovery, and automatic endpoint enrollment are not enabled.
 
 The local conformance fixture deserializes an official A2A 1.0 Agent Card and
 the endpoint-policy tests cover host allowlisting, HTTPS/loopback policy, URL
-userinfo, version, and binding rejection. Feature checks cover the independent
-types, client, server, and combined facade surfaces. No external A2A server or
-live credential flow has been exercised.
+userinfo, version, and binding rejection. A stalled loopback server verifies
+that the configured client deadline is enforced. Feature checks cover the
+independent types, client, server, and combined facade surfaces. No external
+A2A server or live credential flow has been exercised.

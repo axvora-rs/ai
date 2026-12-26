@@ -3,7 +3,7 @@ use std::{collections::BTreeSet, sync::Arc, time::Duration};
 use async_trait::async_trait;
 use axvora_ai::{
     mcp::{
-        ServiceExt,
+        ServerHandler, ServiceExt,
         sdk::model::{CallToolRequestParams, PaginatedRequestParams},
         tools::{ToolInvocationIdentity, ToolPrincipalResolver, ToolRegistryServer},
     },
@@ -22,6 +22,36 @@ impl ClientHandler for Client {
     fn get_info(&self) -> ClientConfig {
         ClientConfig::default()
     }
+}
+
+#[test]
+fn mcp_descriptor_lookup_does_not_disclose_authorized_tool_schemas() {
+    let protected = descriptor("protected", true);
+    let mut public = descriptor("public", true);
+    let internal = descriptor("internal", false);
+    public.policy.required_permissions.clear();
+    public.policy.tenant_scope = TenantScope::None;
+    let mut registry = ToolRegistry::default();
+    registry
+        .register(protected.clone(), Echo)
+        .unwrap_or_else(|error| panic!("register protected tool: {error}"));
+    registry
+        .register(public.clone(), Echo)
+        .unwrap_or_else(|error| panic!("register public tool: {error}"));
+    registry
+        .register(internal, Echo)
+        .unwrap_or_else(|error| panic!("register internal tool: {error}"));
+    let server = ToolRegistryServer::new(
+        Arc::new(registry),
+        Arc::new(Security),
+        Arc::new(PrincipalResolver {
+            permissions: BTreeSet::new(),
+        }),
+    );
+
+    assert!(server.get_tool("orders:protected/v1").is_none());
+    assert!(server.get_tool("orders:public/v1").is_some());
+    assert!(server.get_tool("orders:internal/v1").is_none());
 }
 
 struct Echo;

@@ -17,7 +17,11 @@ fn a2a_v1_agent_card_fixture_uses_official_types_and_supported_bindings() {
         "skills": []
     }))
     .unwrap_or_else(|error| panic!("official AgentCard fixture deserializes: {error}"));
-    let policy = AgentEndpointPolicy::new(["agents.example.test"], false);
+    let policy = AgentEndpointPolicy::new_with_timeout(
+        ["agents.example.test"],
+        false,
+        std::time::Duration::from_secs(2),
+    );
 
     assert_eq!(sdk::VERSION, "1.0");
     assert!(policy.validate_card(&card).is_ok());

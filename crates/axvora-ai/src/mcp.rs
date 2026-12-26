@@ -136,7 +136,14 @@ pub mod tools {
             self.registry
                 .mcp_tools()
                 .into_iter()
-                .find(|tool| tool.id.to_string() == name)
+                // RMCP calls this synchronously while validating HTTP request
+                // metadata, before a request context is available. Only
+                // descriptors that are safe for every caller can be returned.
+                .find(|tool| {
+                    tool.id.to_string() == name
+                        && tool.policy.required_permissions.is_empty()
+                        && tool.policy.tenant_scope == crate::tools::TenantScope::None
+                })
                 .and_then(Self::sdk_tool)
         }
 

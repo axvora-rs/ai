@@ -9,7 +9,7 @@ use std::{
 use async_trait::async_trait;
 use axvora_ai::{
     ChatMessage, ChatRequest, ChatResponse, ChatRole, DataClassification, ModelCapabilities,
-    ModelError, ModelId, ModelInfo, ProviderId, RequestControl,
+    ModelError, ModelId, ModelInfo, ProviderErrorKind, ProviderId, RequestControl,
     prompts::{
         PromptCatalog, PromptError, PromptLocation, PromptTemplate, PromptTrust, PromptValue,
         PromptVariable,
@@ -29,6 +29,31 @@ struct MockModel {
     info: ModelInfo,
     outputs: Mutex<VecDeque<String>>,
     calls: AtomicUsize,
+}
+
+struct FailingModel {
+    info: ModelInfo,
+    calls: AtomicUsize,
+}
+
+#[async_trait]
+impl NativeStructuredModel for FailingModel {
+    fn info(&self) -> &ModelInfo {
+        &self.info
+    }
+
+    async fn complete_structured(
+        &self,
+        _: ChatRequest,
+        _: &Value,
+    ) -> Result<ChatResponse, ModelError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Err(ModelError::ProviderFailure {
+            provider: self.info.provider.clone(),
+            kind: ProviderErrorKind::RateLimited,
+            retryable: true,
+        })
+    }
 }
 
 #[async_trait]
@@ -183,6 +208,25 @@ async fn native_output_requires_declared_capability_and_retries_only_within_boun
             .await,
         Err(StructuredOutputError::BusinessInvariant)
     );
+}
+
+#[tokio::test]
+async fn provider_failures_are_not_retried_by_structured_output_recovery() {
+    let template = model(true, &[]);
+    let failing = FailingModel {
+        info: template.info.clone(),
+        calls: AtomicUsize::new(0),
+    };
+
+    assert!(matches!(
+        contract(3).complete(&failing, request(), |_| true).await,
+        Err(StructuredOutputError::Model(ModelError::ProviderFailure {
+            kind: ProviderErrorKind::RateLimited,
+            retryable: true,
+            ..
+        }))
+    ));
+    assert_eq!(failing.calls.load(Ordering::SeqCst), 1);
 }
 
 fn template(version: &str, user_template: &str) -> PromptTemplate {
